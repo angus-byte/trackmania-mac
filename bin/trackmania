@@ -24,7 +24,9 @@ FLAGS=(--in-process-gpu --no-sandbox --default-tile-width=20 --default-tile-heig
 # The in-game overlay is a known cause of trouble under Wine, and Ubisoft
 # Connect rewrites its settings file, so it is switched off before every start.
 SET="$ROOT/prefix/drive_c/users/$USER/AppData/Local/Ubisoft Game Launcher/settings.yaml"
-[[ -f "$SET" ]] && /usr/bin/perl -0pi -e 's/(overlay:\r?\n\s+enabled: )true/${1}false/' "$SET"
+# warning_enabled goes with it: otherwise every launch stops at a pop-up asking
+# to turn the overlay back on.
+[[ -f "$SET" ]] && /usr/bin/perl -0pi -e 's/(overlay:\r?\n\s+enabled: )true/${1}false/; s/(\n\s+warning_enabled: )true/${1}false/' "$SET"
 
 GAME=$(find "$ROOT/prefix/drive_c" -name Trackmania.exe -not -path "*/cache/*" 2>/dev/null | head -1)
 cd "$UBI" || { osascript -e 'display alert "Trackmania" message "Ubisoft Connect is not installed in the Trackmania folder."'; exit 1; }
