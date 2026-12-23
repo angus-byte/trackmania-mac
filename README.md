@@ -1,5 +1,7 @@
 # Trackmania (2020) on Apple Silicon Macs
 
+![Trackmania running on an Apple Silicon Mac](images/banner.jpg)
+
 A small installer and launcher that gets Trackmania (2020) running on an M-series Mac using only free, open-source parts. No CrossOver, no Windows licence, no virtual machine.
 
 It sets up a private Wine environment, installs Ubisoft Connect into it, and puts a **Trackmania** app in your Applications folder.
@@ -44,7 +46,7 @@ The installer takes a few minutes. It downloads about 530 MB:
 
 Then open **Trackmania** in Applications, sign in to Ubisoft Connect, and install the game from your Library (about 7 GB). After that, opening the app starts the game.
 
-Nothing from Ubisoft or Nadeo is included in this repository. The game is downloaded by Ubisoft Connect under your own account.
+No game files are included in this repository; the banner is a screenshot of the game running on a Mac. The game is downloaded by Ubisoft Connect under your own account.
 
 ## Uninstall
 
