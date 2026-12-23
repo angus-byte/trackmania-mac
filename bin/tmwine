@@ -1,0 +1,16 @@
+#!/bin/zsh
+# Runs a command inside the Trackmania Windows environment.
+# DYLD_* is set here, in the last hop before wine, because macOS strips it
+# from anything started through a system binary (nohup, env, open).
+ROOT="${TM_ROOT:-$HOME/Games/TrackmaniaMac}"
+ENGINE="WS12WineSikarugir10.0_8"
+export WINEPREFIX="$ROOT/prefix"
+export DYLD_FALLBACK_LIBRARY_PATH="$ROOT/runtime/template/Template-1.0.31.app/Contents/Frameworks:/usr/lib"
+export WINEMSYNC=1
+export WINEDEBUG="${WINEDEBUG:-err+all,fixme-all}"
+BIN="$ROOT/runtime/$ENGINE/wswine.bundle/bin"
+cmd="$1"; shift
+case "$cmd" in
+  server) exec "$BIN/wineserver" "$@" ;;
+  *) exec "$BIN/wine" "$cmd" "$@" ;;
+esac

@@ -1,0 +1,40 @@
+#!/bin/zsh
+# Trackmania launcher.
+# Starts Ubisoft Connect inside the private Windows environment and, once the
+# game is installed, tells it to start Trackmania.
+ROOT="${TM_ROOT:-$HOME/Games/TrackmaniaMac}"
+export PATH="/usr/bin:/bin:/usr/sbin:/sbin"
+UBI="$ROOT/prefix/drive_c/Program Files (x86)/Ubisoft/Ubisoft Game Launcher"
+mkdir -p "$ROOT/logs"
+LOG="$ROOT/logs/launch-$(date +%Y%m%d-%H%M%S).log"
+setopt null_glob
+old=("$ROOT"/logs/launch-*.log(Nom[11,-1]))
+(( $#old )) && rm -f $old
+
+# Ubisoft Connect draws nothing unless its web view runs inside the main
+# process: across processes neither DXMT nor Wine can draw into another
+# process's window. So upc.exe is always started here, with these flags, and
+# never through UbisoftConnect.exe (which starts it with none).
+# The small tiles are for the pop-ups (install, play, settings): those are drawn
+# off-screen, and under Wine any 256px tile that crosses the pop-up's edge is
+# never drawn, which left most of each pop-up blank and unclickable. A tile
+# size that divides the pop-up sizes leaves nothing crossing the edge.
+FLAGS=(--in-process-gpu --no-sandbox --default-tile-width=20 --default-tile-height=20)
+
+# The in-game overlay is a known cause of trouble under Wine, and Ubisoft
+# Connect rewrites its settings file, so it is switched off before every start.
+SET="$ROOT/prefix/drive_c/users/$USER/AppData/Local/Ubisoft Game Launcher/settings.yaml"
+[[ -f "$SET" ]] && /usr/bin/perl -0pi -e 's/(overlay:\r?\n\s+enabled: )true/${1}false/' "$SET"
+
+GAME=$(find "$ROOT/prefix/drive_c" -name Trackmania.exe -not -path "*/cache/*" 2>/dev/null | head -1)
+cd "$UBI" || { osascript -e 'display alert "Trackmania" message "Ubisoft Connect is not installed in the Trackmania folder."'; exit 1; }
+
+if pgrep -f "^upc.exe --in-process-gpu" >/dev/null; then
+  [[ -n "$GAME" ]] && "$ROOT/bin/tmwine" upc.exe "uplay://launch/5595/0" >>"$LOG" 2>&1
+else
+  if [[ -n "$GAME" ]]; then
+    "$ROOT/bin/tmwine" upc.exe $FLAGS "uplay://launch/5595/0" >>"$LOG" 2>&1
+  else
+    "$ROOT/bin/tmwine" upc.exe $FLAGS >>"$LOG" 2>&1
+  fi
+fi
